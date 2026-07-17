@@ -9,7 +9,7 @@
 ```
 mini-agent/
 ├── requirements.txt   # 依赖
-├── .env.example       # 配置模板（复制为 .env 填入 Key）
+├── .env               # 配置模板
 ├── tools.py           # 工具集：计算器 / 当前时间 / 联网搜索
 ├── agent.py           # ⭐ 核心：ReAct 循环（Agent 的大脑）
 └── main.py            # 命令行入口
@@ -25,7 +25,7 @@ pip install -r requirements.txt
 
 ### 2. 配置 API Key
 
-复制 `.env.example` 为 `.env`，填入你的 DeepSeek Key（在 https://platform.deepseek.com/api_keys 获取）：
+填入你的 DeepSeek Key（在 https://platform.deepseek.com/api_keys 获取）：
 
 ```
 DEEPSEEK_API_KEY=sk-你的key
@@ -95,4 +95,7 @@ def get_weather(city: str) -> str:
 - **反思**：让 Agent 检查自己的结果并改进（Reflection）
 - **多智能体**：多个 Agent 分工协作（可看 CrewAI / LangGraph）
 - **上生产**：用 FastAPI 包成接口 + 加日志追踪（Langfuse）
+
+```
+
 ```
