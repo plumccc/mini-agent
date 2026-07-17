@@ -1,4 +1,4 @@
-# 从 0 到 1 手写一个 Agent（Python + DeepSeek/千问）
+# mini-agent — 从 0 到 1 手写一个 Agent（Python + DeepSeek/千问）
 
 这是一个**不依赖任何 Agent 框架**、纯手写的最小智能体，用来理解 Agent 的本质：
 
@@ -7,7 +7,7 @@
 ## 项目结构
 
 ```
-deepxxx/
+mini-agent/
 ├── requirements.txt   # 依赖
 ├── .env.example       # 配置模板（复制为 .env 填入 Key）
 ├── tools.py           # 工具集：计算器 / 当前时间 / 联网搜索
