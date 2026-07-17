@@ -12,27 +12,37 @@ import json
 import os
 
 from dotenv import load_dotenv
+from dotenv import dotenv_values
 from openai import OpenAI
-
 from tools import TOOL_REGISTRY, TOOL_SCHEMAS
 
 load_dotenv()
 
-SYSTEM_PROMPT = """你是一个乐于助人的智能助手。
+# 一次性读取 .env 的全部配置，返回一个只含 .env 内容的字典
+ENV = dict(dotenv_values(".env"))
+
+SYSTEM_PROMPT = """
+你是一个乐于助人的智能助手。
 你可以使用提供的工具来完成任务：
 - 需要算数时用 calculator
 - 需要当前时间时用 get_current_time
 - 需要最新/实时信息时用 web_search
-请根据需要自主决定是否调用工具。回答用中文，简洁清晰。"""
+- 需要读文件用 read_file、写文件用 write_file、看目录用 list_directory
+- 需要跑代码做复杂计算/数据处理时用 execute_python
+请根据需要自主决定是否调用工具。回答用中文，简洁清晰。
+"""
 
 
 class Agent:
-    def __init__(self, max_steps: int = 8, verbose: bool = True):
+    def __init__(self, env: dict = ENV, max_steps: int = 8, verbose: bool = True):
+        provider = env["PROVIDER"]
+
         self.client = OpenAI(
-            api_key=os.getenv("DEEPSEEK_API_KEY"),
-            base_url=os.getenv("DEEPSEEK_BASE_URL", "https://api.deepseek.com"),
+            api_key=env[provider + "_API_KEY"],
+            base_url=env[provider + "_BASE_URL"]
         )
-        self.model = os.getenv("DEEPSEEK_MODEL", "deepseek-chat")
+        self.model = env[provider + "_MODEL"]
+        print(f"✅ 当前使用模型：{provider} / {self.model}")
         self.max_steps = max_steps          # 防止无限循环的护栏
         self.verbose = verbose              # 是否打印思考过程
         self.messages = [{"role": "system", "content": SYSTEM_PROMPT}]

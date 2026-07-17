@@ -1,4 +1,4 @@
-# 从 0 到 1 手写一个 Agent（Python + DeepSeek）
+# 从 0 到 1 手写一个 Agent（Python + DeepSeek/千问）
 
 这是一个**不依赖任何 Agent 框架**、纯手写的最小智能体，用来理解 Agent 的本质：
 
