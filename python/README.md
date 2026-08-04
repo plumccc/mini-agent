@@ -10,6 +10,7 @@
 mini-agent/
 ├── requirements.txt   # 依赖
 ├── .env               # 配置模板
+├── prompts.py         # 系统提示词和行为规则：工具使用 / 防止编造 / 友好提示
 ├── tools.py           # 工具集：计算器 / 当前时间 / 联网搜索
 ├── agent.py           # ⭐ 核心：ReAct 循环（Agent 的大脑）
 └── main.py            # 命令行入口

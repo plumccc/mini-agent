@@ -14,24 +14,13 @@ import os
 from dotenv import load_dotenv
 from dotenv import dotenv_values
 from openai import OpenAI
+from prompts import SYSTEM_PROMPT
 from tools import TOOL_REGISTRY, TOOL_SCHEMAS
 
 load_dotenv()
 
 # 一次性读取 .env 的全部配置，返回一个只含 .env 内容的字典
 ENV = dict(dotenv_values(".env"))
-
-SYSTEM_PROMPT = """
-你是一个乐于助人的智能助手。
-你可以使用提供的工具来完成任务：
-- 需要算数时用 calculator
-- 需要当前时间时用 get_current_time
-- 需要最新/实时信息时用 web_search
-- 需要读文件用 read_file、写文件用 write_file、看目录用 list_directory
-- 需要跑代码做复杂计算/数据处理时用 execute_python
-请根据需要自主决定是否调用工具。回答用中文，简洁清晰。
-"""
-
 
 class Agent:
     def __init__(self, env: dict = ENV, max_steps: int = 8, verbose: bool = True):
