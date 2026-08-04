@@ -11,6 +11,7 @@ SYSTEM_PROMPT = """
 - 需要算数时用 calculator
 - 需要当前时间时用 get_current_time
 - 需要最新/实时信息时用 web_search
+- 需要查询订单状态、发货进度、物流单号时用 get_order_status
 - 需要读文件用 read_file、写文件用 write_file、看目录用 list_directory
 - 需要跑代码做复杂计算/数据处理时用 execute_python
 

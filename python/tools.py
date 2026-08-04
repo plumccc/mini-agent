@@ -10,11 +10,13 @@
 """
 
 import ast
+import json
 import operator
 import os
 import subprocess
 import sys
 from datetime import datetime
+from urllib import error, parse, request
 
 # ---- 工具注册表 ----
 TOOL_REGISTRY = {}   # 名称 -> 可调用的函数
@@ -118,6 +120,49 @@ def web_search(query: str, max_results: int = 5) -> str:
         return f"搜索出错：{e}"
 
 
+# ---------------- 工具 4：查询订单状态（后台 API 示例） ----------------
+@tool(
+    name="get_order_status",
+    description="查询订单状态。当用户询问订单进度、发货状态、物流单号、预计送达时间时使用。",
+    parameters={
+        "type": "object",
+        "properties": {
+            "order_id": {"type": "string", "description": "订单号，例如 '1001'"}
+        },
+        "required": ["order_id"],
+    },
+)
+def get_order_status(order_id: str) -> str:
+    order_id = str(order_id).strip()
+    if not order_id:
+        return "查询失败：缺少订单号。"
+
+    base_url = os.getenv("ORDER_BACKEND_URL", "http://127.0.0.1:8000")
+    url = f"{base_url.rstrip('/')}/orders/{parse.quote(order_id)}"
+
+    try:
+        with request.urlopen(url, timeout=5) as response:
+            body = response.read().decode("utf-8")
+            data = json.loads(body)
+    except error.HTTPError as e:
+        body = e.read().decode("utf-8", errors="replace")
+        try:
+            detail = json.loads(body).get("error", body)
+        except json.JSONDecodeError:
+            detail = body or e.reason
+        return f"订单查询失败：{detail}"
+    except error.URLError:
+        return "订单查询失败：无法连接订单后台。请先运行：python ../mock/backend.py"
+    except TimeoutError:
+        return "订单查询失败：订单后台响应超时。"
+    except json.JSONDecodeError:
+        return "订单查询失败：后台返回的不是有效 JSON。"
+    except Exception as e:
+        return f"订单查询失败：{e}"
+
+    return json.dumps(data, ensure_ascii=False)
+
+
 # ---------------- 文件操作的安全边界 ----------------
 # 只允许在当前工作目录内读写，防止 Agent 乱动系统里的其它文件。
 def _safe_path(path: str) -> str:
@@ -128,7 +173,7 @@ def _safe_path(path: str) -> str:
     return target
 
 
-# ---------------- 工具 4：读文件 ----------------
+# ---------------- 工具 5：读文件 ----------------
 @tool(
     name="read_file",
     description="读取工作目录下某个文本文件的内容。",
@@ -154,7 +199,7 @@ def read_file(path: str) -> str:
         return f"读取出错：{e}"
 
 
-# ---------------- 工具 5：写文件 ----------------
+# ---------------- 工具 6：写文件 ----------------
 @tool(
     name="write_file",
     description="把内容写入工作目录下的文件（会覆盖原有内容）。用于保存结果、生成代码等。",
@@ -178,7 +223,7 @@ def write_file(path: str, content: str) -> str:
         return f"写入出错：{e}"
 
 
-# ---------------- 工具 6：列出目录 ----------------
+# ---------------- 工具 7：列出目录 ----------------
 @tool(
     name="list_directory",
     description="列出工作目录下某个文件夹里的文件和子目录。",
@@ -205,7 +250,7 @@ def list_directory(path: str = ".") -> str:
         return f"列目录出错：{e}"
 
 
-# ---------------- 工具 7：执行 Python 代码 ----------------
+# ---------------- 工具 8：执行 Python 代码 ----------------
 # 注意：这是在子进程里跑代码。学习/本地用没问题，生产环境请务必用沙箱隔离。
 @tool(
     name="execute_python",

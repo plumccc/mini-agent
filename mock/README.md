@@ -1,0 +1,89 @@
+# mock 后台说明
+
+这个目录用于存放 mini-agent 的本地模拟后台，方便演示 Agent 如何通过工具和业务后台交互。
+
+当前提供的是订单查询 demo：
+
+```text
+mock/
+└── backend.py   # 本地订单查询 API
+```
+
+## 作用
+
+`backend.py` 启动一个本地 HTTP 服务，提供订单查询接口。
+
+它不依赖 FastAPI、Flask 等框架，只使用 Python 标准库里的 `http.server`，适合用来学习 Agent 调用后台的完整流程。
+
+## 启动方式
+
+在项目根目录运行：
+
+```bash
+python mock/backend.py
+```
+
+如果当前已经在 `python` 目录下，则运行：
+
+```bash
+python ../mock/backend.py
+```
+
+启动成功后会监听：
+
+```text
+http://127.0.0.1:8000
+```
+
+## 接口
+
+查询订单：
+
+```text
+GET /orders/{order_id}
+```
+
+可用测试订单：
+
+```text
+1001
+1002
+1003
+```
+
+示例：
+
+```text
+GET http://127.0.0.1:8000/orders/1001
+```
+
+## 和 Agent 的关系
+
+Agent 本身不会直接请求这个后台。调用链路是：
+
+```text
+用户询问订单状态
+  ↓
+大模型判断需要调用 get_order_status
+  ↓
+python/tools.py 执行 get_order_status
+  ↓
+get_order_status 请求 mock/backend.py
+  ↓
+mock 后台返回订单 JSON
+  ↓
+大模型根据工具结果组织回复
+```
+
+也就是说，`mock` 是被工具函数调用的模拟业务系统。
+
+## 后续扩展
+
+可以继续在这个目录里增加更多模拟接口，例如：
+
+- 用户信息查询
+- 商品库存查询
+- 支付状态查询
+- 工单状态查询
+
+对应地，在 `python/tools.py` 中新增工具函数，让大模型在合适场景调用这些后台能力。
