@@ -6,14 +6,17 @@
 
 ```text
 mock/
-├── backend.py   # 启动入口：创建路由、启动 HTTP 服务
-├── router.py    # 通用路由类：注册接口、匹配路径参数
-└── orders.py    # 订单类接口：订单数据和订单路由
+├── main.py      # 启动入口：组装路由并启动服务
+├── api/
+│   └── orders.py    # 订单类接口：订单数据和订单路由
+├── utils/
+│   ├── server.py    # 通用 HTTP 服务工具：JSON 响应、服务启动
+│   └── router.py    # 通用路由类：注册接口、匹配路径参数
 ```
 
 ## 作用
 
-`backend.py` 启动一个本地 HTTP 服务。具体业务接口拆到独立文件里，例如订单接口在 `orders.py`。
+`main.py` 只负责组装和启动。HTTP 服务公共逻辑放在 `utils/server.py`，路由公共逻辑放在 `utils/router.py`，具体业务接口放在 `api/` 目录里，例如订单接口在 `api/orders.py`。
 
 它不依赖 FastAPI、Flask 等框架，只使用 Python 标准库里的 `http.server`，适合用来学习 Agent 调用后台的完整流程。
 
@@ -22,13 +25,13 @@ mock/
 在项目根目录运行：
 
 ```bash
-python mock/backend.py
+python mock/main.py
 ```
 
 如果当前已经在 `python` 目录下，则运行：
 
 ```bash
-python ../mock/backend.py
+python ../mock/main.py
 ```
 
 启动成功后会监听：
@@ -70,7 +73,7 @@ Agent 本身不会直接请求这个后台。调用链路是：
   ↓
 python/tools.py 执行 get_order_status
   ↓
-get_order_status 请求 mock/backend.py
+get_order_status 请求 mock/main.py
   ↓
 mock 后台返回订单 JSON
   ↓
@@ -88,9 +91,9 @@ mock 后台返回订单 JSON
 - 支付状态查询
 - 工单状态查询
 
-`router.py` 里提供了 `MockApiRouter`。新增接口时，建议每类接口单独起一个文件。
+`utils/router.py` 里提供了 `MockApiRouter`。新增接口时，建议每类接口单独起一个文件。
 
-例如新增用户接口，可以创建 `users.py`：
+例如新增用户接口，可以创建 `api/users.py`：
 
 ```python
 USERS = {
@@ -98,27 +101,20 @@ USERS = {
 }
 
 
-def register_user_routes(router):
+def register(router):
     @router.get("/users/{user_id}")
     def get_user(user_id: str):
         user = USERS.get(user_id)
-        if not user:
-            return 404, {"error": f"用户不存在：{user_id}"}
-
-        return 200, user
+        return (200, user) if user else (404, {"error": f"用户不存在：{user_id}"})
 ```
 
-然后在 `backend.py` 的 `create_router()` 中注册：
+然后在 `main.py` 的 `build_router()` 中注册：
 
 ```python
-from users import register_user_routes
+from users import register as register_user_routes
 
 
-def create_router():
-    router = MockApiRouter()
-    register_order_routes(router)
-    register_user_routes(router)
-    return router
+API_ROUTE_REGISTRARS = [register_order_routes, register_user_routes]
 ```
 
 路由支持 `{参数名}` 形式的路径参数：

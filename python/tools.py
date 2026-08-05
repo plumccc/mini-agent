@@ -152,7 +152,7 @@ def get_order_status(order_id: str) -> str:
             detail = body or e.reason
         return f"订单查询失败：{detail}"
     except error.URLError:
-        return "订单查询失败：无法连接订单后台。请先运行：python ../mock/backend.py"
+        return "订单查询失败：无法连接订单后台。请先运行：python ../mock/main.py"
     except TimeoutError:
         return "订单查询失败：订单后台响应超时。"
     except json.JSONDecodeError:

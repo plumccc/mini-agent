@@ -49,7 +49,7 @@ python main.py
 如果要测试订单查询工具，需要先在另一个终端启动项目根目录下的 mock 后台：
 
 ```bash
-python ../mock/backend.py
+python ../mock/main.py
 ```
 
 ## 核心流程

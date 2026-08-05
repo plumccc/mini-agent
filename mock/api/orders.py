@@ -30,11 +30,8 @@ ORDERS = {
 }
 
 
-def register_order_routes(router):
+def register(router):
     @router.get("/orders/{order_id}")
     def get_order(order_id: str):
         order = ORDERS.get(order_id)
-        if not order:
-            return 404, {"error": f"订单不存在：{order_id}"}
-
-        return 200, order
+        return (200, order) if order else (404, {"error": f"订单不存在：{order_id}"})

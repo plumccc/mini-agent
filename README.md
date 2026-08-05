@@ -22,7 +22,12 @@
 mini-agent/
 ├── README.md
 ├── mock/
-│   └── backend.py         # 本地 mock 后台，提供订单查询接口
+│   ├── main.py            # mock 后台启动入口
+│   ├── api/
+│   │   └── orders.py      # 订单查询接口
+│   ├── utils/
+│   │   ├── server.py      # 通用 HTTP 服务工具
+│   │   └── router.py      # 通用路由工具
 └── python/
     ├── main.py            # 命令行入口
     ├── agent.py           # Agent 核心循环
@@ -66,7 +71,7 @@ python main.py
 在项目根目录下，另开一个终端运行：
 
 ```bash
-python mock/backend.py
+python mock/main.py
 ```
 
 后台默认监听：
@@ -115,7 +120,7 @@ Agent 执行 Python 工具函数
 如果后台没有启动，工具会返回：
 
 ```text
-订单查询失败：无法连接订单后台。请先运行：python ../mock/backend.py
+订单查询失败：无法连接订单后台。请先运行：python ../mock/main.py
 ```
 
 ## 核心原理
