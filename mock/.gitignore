@@ -1,0 +1,12 @@
+# Python runtime cache
+__pycache__/
+*.py[cod]
+
+# Local runtime output
+*.log
+*.tmp
+
+# Local mock data snapshots
+data/
+*.sqlite
+*.db
